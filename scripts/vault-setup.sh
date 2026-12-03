@@ -5,7 +5,7 @@ set -e
 # We expect the caller to set these environment variables:
 : "${VAULT_ADDR?Need to set this environment variable}"
 : "${VAULT_DEV_ROOT_TOKEN_ID?Need to set this environment variable}"
-: "${MINIO_ADDR?Need to set this environment variable}"
+: "${SILO_ADDR?Need to set this environment variable}"
 : "${MINIO_REGION_NAME?Need to set this environment variable}"
 : "${MINIO_ROOT_USER?Need to set this environment variable}"
 : "${MINIO_ROOT_PASSWORD?Need to set this environment variable}"
@@ -33,7 +33,7 @@ fi
 
 echo
 echo "***** Adding secrets"
-vault kv put /concourse/main/s3-endpoint   value="$MINIO_ADDR"
+vault kv put /concourse/main/s3-endpoint   value="$SILO_ADDR"
 vault kv put /concourse/main/s3-region     value="$MINIO_REGION_NAME"
 vault kv put /concourse/main/s3-access-key value="$MINIO_ROOT_USER"
 vault kv put /concourse/main/s3-secret-key value="$MINIO_ROOT_PASSWORD"

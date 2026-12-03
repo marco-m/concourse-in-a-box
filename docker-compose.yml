@@ -16,9 +16,9 @@ networks:
           gateway: fdf1:f4a2:d53::ffff
 
 services:
-  minio:
-    image: minio/minio
-    command: server /minio-storage --console-address ":9001"
+  silo:
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z-distroless
+    command: server /silo-storage --console-address ":9001"
     ports:
     - 9000:9000
     - 9001:9001
@@ -28,17 +28,17 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
 
   # This container will stop as soon as the script has run.
-  minio-setup:
-    image: minio/mc
+  silo-setup:
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
     depends_on:
-      - minio
+      - silo
     volumes:
     - "./scripts:/scripts"
     environment:
-      MINIO_ADDR: &minio-addr http://minio:9000
+      SILO_ADDR: &silo-addr http://silo:9000
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-    entrypoint: /scripts/minio-setup.sh
+    entrypoint: /scripts/silo-setup.sh
 
   vault:
     image: vault:1.13.1
@@ -61,7 +61,7 @@ services:
       VAULT_ADDR: &vault-addr http://vault:8200
       # NOTE In production you would NOT pass the root token!
       VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_ROOT_TOKEN_ID}
-      MINIO_ADDR : *minio-addr
+      SILO_ADDR : *silo-addr
       MINIO_REGION_NAME: *minio-region
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
@@ -89,7 +89,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      minio-setup:
+      silo-setup:
         condition: service_started
       vault-setup:
         condition: service_started

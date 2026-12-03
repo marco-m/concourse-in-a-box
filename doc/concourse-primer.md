@@ -145,21 +145,21 @@ The [ci/pipelines/03-simple-s3/simple-s3.yml](../ci/pipelines/03-simple-s3/simpl
 
 * it gets S3 secrets from Vault
 * it gets code and pipeline configuration from a git repository
-* it pushes the artifacts to Minio S3
+* it pushes the artifacts to Silo S3
 
 ```
 $ fly -t main set-pipeline -p simple-s3 -c ci/pipelines/03-simple-s3/simple-s3.yml
 ```
 
 * As usual, unpause the pipeline and trigger the `hello-job`, either from the web UI or with `fly`.
-* In the Minio web UI (http://localhost:9000, see file env for the secrets), have a look at bucket `concourse`, path `builds/simple-s3`.
-* Do the same with the Minio CLI:
+* In the Silo S3 web UI (http://localhost:9000, see file env for the secrets), have a look at bucket `concourse`, path `builds/simple-s3`.
+* Do the same with the Silo CLI:
   ```
-  $ mc ls concourse-minio/concourse/builds/simple-s3
+  $ mc ls concourse-silo/concourse/builds/simple-s3
   [2021-05-15 18:51:26 CEST]     6B gift-20210515165122
   ```
   ```
-  $ mc cat concourse-minio/concourse/builds/simple-s3/gift-20210515165122
+  $ mc cat concourse-silo/concourse/builds/simple-s3/gift-20210515165122
   hello
   ```
 
