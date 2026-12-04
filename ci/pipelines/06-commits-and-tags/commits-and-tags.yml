@@ -1,0 +1,80 @@
+---
+resources:
+
+  - name: source.commits
+    type: git
+    icon: git
+    check_every: 1h
+    source:
+      uri: https://github.com/marco-m/concourse-in-a-box.git
+      #branch: master
+      branch: commits-and-tags
+      version_type: commits # This is the default
+
+  - name: source.tags
+    type: git
+    icon: git
+    check_every: 1h
+    source:
+      uri: https://github.com/marco-m/concourse-in-a-box.git
+      # When "version_type: tags", specifying a branch is optional.
+      # branch: master
+      # tag_filter: v[0-9]*
+      version_type: tags
+
+  - name: golang.image
+    type: registry-image
+    icon: docker
+    check_every: 24h
+    source:
+      repository: golang
+      tag: 1.27.4-alpine
+
+  - name: alpine.image
+    type: registry-image
+    icon: docker
+    check_every: 24h
+    source:
+      repository: alpine
+      tag: latest
+
+jobs:
+
+  - name: set-self
+    max_in_flight: 1
+    plan:
+      - get: source.commits
+        trigger: true
+      - set_pipeline: self
+        file: source.commits/ci/pipelines/06-commits-and-tags/commits-and-tags.yml
+
+  - name: on-tag
+    max_in_flight: 1
+    plan:
+      - get: source.commits
+        trigger: false
+      - get: source.tags
+        trigger: true
+      - get: golang.image
+      - get: alpine.image
+      - task: writeme
+        image: alpine.image
+        # OPEN QUESTIONS
+        # - Should it use the task from source.tags (potentially older than HEAD)
+        #   or from source.commits (always the most recent) ?
+        # - Should it call set_pipeline and set itself from source.tags ???
+        #   This is almost telling us that there should be a dedicated release
+        #   pipeline instead???
+        file: source.commits/ci/pipelines/06-commits-and-tags/task.yml
+
+  - name: on-commit
+    max_in_flight: 1
+    plan:
+      - get: source.commits
+        trigger: true
+        passed: [set-self]
+      - get: golang.image
+      - get: alpine.image
+      - task: writeme
+        image: alpine.image
+        file: source.commits/ci/pipelines/06-commits-and-tags/task.yml

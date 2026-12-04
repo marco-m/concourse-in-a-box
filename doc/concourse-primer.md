@@ -271,7 +271,12 @@ SECRET_1=I am secret 1 for staging green
 SECRET_2=I am secret 2 for staging green
 ```
 
+## Using git commits and tags to make a release WORK IN PROGRESS
 
+```
+$ fly -t main set-pipeline -p commits-and-tags \
+    -c ci/pipelines/06-commits-and-tags/commits-and-tags.yml
+```
 
 ## Where to go from here
 

@@ -1,0 +1,10 @@
+---
+platform: linux
+
+inputs:
+  - name: source.commits
+  - name: source.tags
+    optional: true
+
+run:
+  path: source.commits/ci/pipelines/06-commits-and-tags/task.sh
