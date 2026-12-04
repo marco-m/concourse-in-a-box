@@ -10,7 +10,7 @@ See
 Are the workers running?
 
 ```
-$ fly -t main workers
+$ fly -t box workers
 name      containers  platform  tags  team  state    version  age
 worker-1  0           linux     none  none  running  2.3      15m6s
 ```
@@ -18,7 +18,7 @@ worker-1  0           linux     none  none  running  2.3      15m6s
 What are the last builds?
 
 ```
-$ fly -t main builds
+$ fly -t box builds
 id  name  status     start                     end                       duration  team  created by
 1   1     succeeded  2021-05-15@11:48:51+0200  2021-05-15@11:49:31+0200  40s       main  system
 ```
@@ -35,7 +35,7 @@ Contrary to whole pipelines or single jobs within a pipeline, running a task wit
 We will be running the [ci/pipelines/02-two-tasks/task.yml](../ci/pipelines/02-two-tasks/task.yml) task:
 
 ```
-$ fly -t main execute -c ./ci/pipelines/02-two-tasks/task.yml
+$ fly -t box execute -c ./ci/pipelines/02-two-tasks/task.yml
 executing build 42 at http://localhost:8080/builds/42
 [...]
 running sh -exc whoami
@@ -60,7 +60,7 @@ Since the task is embedded, we can set this pipeline without the need to refer t
 Although this is quite an artificial example, it is as simple as it gets.
 
 ```
-$ fly -t main set-pipeline -p hello-world -c ci/pipelines/01-hello-world/hello-world.yml
+$ fly -t box set-pipeline -p hello-world -c ci/pipelines/01-hello-world/hello-world.yml
 [...]
 pipeline name: hello-world
 
@@ -70,14 +70,14 @@ you can view your pipeline here: http://localhost:8080/teams/main/pipelines/hell
 
 the pipeline is currently paused. to unpause, either:
   - run the unpause-pipeline command:
-    fly -t main unpause-pipeline -p hello-world
+    fly -t box unpause-pipeline -p hello-world
   - click play next to the pipeline in the web ui
 ```
 
 Let's unpause it:
 
 ```
-$ fly -t main unpause-pipeline -p hello-world
+$ fly -t box unpause-pipeline -p hello-world
 ```
 
 Now go to the web UI. It will show a grey box with the job name, `hello-job`. Grey means "pending". There are two ways to trigger the job: from the web UI or from the command-line.
@@ -87,7 +87,7 @@ Let's trigger from the command line AND at the same time let's "watch" (that is,
 List all the pipelines known to Concourse:
 
 ```
-$ fly -t main pipelines
+$ fly -t box pipelines
 id  name         paused  public  last updated
 1   hello-world  no      no      2021-05-15 15:00:58 +0200 CEST
 ```
@@ -95,7 +95,7 @@ id  name         paused  public  last updated
 List the jobs that compose the `hello-world` pipeline:
 
 ```
-$ fly -t main jobs -p hello-world
+$ fly -t box jobs -p hello-world
 name       paused  status  next
 hello-job  no      n/a     n/a
 ```
@@ -103,7 +103,7 @@ hello-job  no      n/a     n/a
 Let's run it:
 
 ```
-$ fly -t main trigger-job -j hello-world/hello-job --watch
+$ fly -t box trigger-job -j hello-world/hello-job --watch
 started hello-world/hello-job #1
 initializing
 [...]
@@ -124,7 +124,7 @@ Although having external task files requires more setup, it has two advantages:
 Since the pipeline refers to an external task file, we need to tell it where to find such file. To do so we use the Concourse git resource.
 
 ```
-fly -t main set-pipeline -p two-tasks -c ci/pipelines/02-two-tasks/two-tasks.yml
+fly -t box set-pipeline -p two-tasks -c ci/pipelines/02-two-tasks/two-tasks.yml
 [..]
 pipeline name: two-tasks
 
@@ -134,7 +134,7 @@ you can view your pipeline here: http://localhost:8080/teams/main/
 ```
 
 ```
-$ fly -t main unpause-pipeline -p two-tasks
+$ fly -t box unpause-pipeline -p two-tasks
 ```
 
 This time, instead of using `fly`, start the jobs from the web UI, then go back to the terminal and use `fly builds` and then `fly watch` to see the build logs.
@@ -148,7 +148,7 @@ The [ci/pipelines/03-simple-s3/simple-s3.yml](../ci/pipelines/03-simple-s3/simpl
 * it pushes the artifacts to Silo S3
 
 ```
-$ fly -t main set-pipeline -p simple-s3 -c ci/pipelines/03-simple-s3/simple-s3.yml
+$ fly -t box set-pipeline -p simple-s3 -c ci/pipelines/03-simple-s3/simple-s3.yml
 ```
 
 * As usual, unpause the pipeline and trigger the `hello-job`, either from the web UI or with `fly`.
@@ -175,7 +175,7 @@ Our sample pipeline is at [ci/pipelines/04-instanced-pipelines/instanced.yml](ci
 Set the first pipeline, to release the versions in 1.x:
 
 ```
-$ fly -t main set-pipeline -p foo-release \
+$ fly -t box set-pipeline -p foo-release \
     -c ci/pipelines/04-instanced-pipelines/instanced.yml \
     --instance-var version=1.0.x
 ```
@@ -183,7 +183,7 @@ $ fly -t main set-pipeline -p foo-release \
 Set the second pipeline (from the same pipeline configuration file), to release the versions in 2.x:
 
 ```
-$ fly -t main set-pipeline -p foo-release \
+$ fly -t box set-pipeline -p foo-release \
     -c ci/pipelines/04-instanced-pipelines/instanced.yml \
     --instance-var version=2.0.x
 ```
@@ -271,7 +271,12 @@ SECRET_1=I am secret 1 for staging green
 SECRET_2=I am secret 2 for staging green
 ```
 
+## Using git commits and tags to make a release WORK IN PROGRESS
 
+```
+$ fly -t box set-pipeline -p commits-and-tags \
+    -c ci/pipelines/06-commits-and-tags/commits-and-tags.yml
+```
 
 ## Where to go from here
 

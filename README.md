@@ -32,6 +32,7 @@ Short version:
     brew install docker         <== the client only
     brew install docker-buildx  <== "docker build" is deprecated
     brew install docker-compose
+    brew install docker-credential-helper
 
 Start Colima with defaults, keep it in foreground:
 
@@ -107,7 +108,7 @@ To troubleshoot the health checks, you can use for example
 
 * In another terminal, login with `fly` (will open the web browser to finish authentication):
 
-      $ fly --target=main login --concourse-url=http://localhost:8080 --open-browser
+      $ fly --target=box login --concourse-url=http://localhost:8080 --open-browser
 
 * You can use anything as the value for `--target`, it is an alias for the connection to the given Concourse with the given credentials (see file `$HOME/.flyrc`).
 

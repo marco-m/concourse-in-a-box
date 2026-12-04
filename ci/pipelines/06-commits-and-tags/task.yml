@@ -1,0 +1,23 @@
+---
+platform: linux
+
+inputs:
+  - name: repo.commits
+    optional: true
+  - name: repo.tags
+    optional: true
+
+run:
+    path: /bin/sh
+    args:
+      - -ce
+      - |
+        PREFIX=invalid-prefix
+        if [ -d repo.tags ]; then
+          echo "This is a tag build"
+          PREFIX=./repo.tags
+        elif [ -d repo.commits ]; then
+          echo "This is a commit build"
+          PREFIX=./repo.commits
+        fi
+        $PREFIX/ci/pipelines/06-commits-and-tags/task.sh
