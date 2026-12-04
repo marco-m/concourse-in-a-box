@@ -1,0 +1,22 @@
+---
+platform: linux
+
+inputs:
+  - name: repo.commits
+    optional: true
+  - name: repo.tags
+    optional: true
+
+run:
+    path: /bin/sh
+    args:
+      - -ce
+      - |
+        DIR=invalid-directory
+        if [ -d repo.tags ]; then
+          DIR=repo.tags
+        elif [ -d repo.commits ]; then
+          DIR=repo.commits
+        fi
+        cd $DIR
+        ./ci/pipelines/06-commits-and-tags/task.sh
